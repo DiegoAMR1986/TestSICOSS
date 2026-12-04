@@ -1,0 +1,74 @@
+﻿
+<h3>Test</h3>
+
+
+
+
+@using TestSICOSS.DTOs
+@using Microsoft.AspNetCore.Components;
+@using Microsoft.AspNetCore.Components.Forms;
+@using System.ComponentModel.DataAnnotations;
+
+
+
+<h1>Hola</h1>
+
+<EditForm Model="usuariodtoinput" FormName="RegistroUsuarioTest" OnValidSubmit="Enviar" OnInvalidSubmit="MostrarError">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div>
+        <InputText @bind-Value="usuariodtoinput.StrUsuario" placeholder="Usuario" />
+        <ValidationMessage For="@(() => usuariodtoinput.StrUsuario)" />
+    </div>
+
+    <div>
+        <InputText @bind-Value="usuariodtoinput.StrContrasenia" placeholder="Contraseña" type="password" />
+        <ValidationMessage For="@(() => usuariodtoinput.StrContrasenia)" />
+    </div>
+
+    <div>
+        <InputText @bind-Value="usuariodtoinput.ConfirmStrContrasenia" placeholder="Confirmar Contraseña" type="password" />
+        <ValidationMessage For="@(() => usuariodtoinput.ConfirmStrContrasenia)" />
+    </div>
+
+    <button onclick="Enviar">Registrar</button>
+</EditForm>
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <p>@mensaje</p>
+}
+
+
+   <br /> 
+
+
+<p>@mensaje</p>
+@code {
+    
+    private UsuarioCreateDto usuariodtoinput = new UsuarioCreateDto();
+
+    private string? mensaje;
+
+    private void MostrarError()
+    {
+        mensaje = "Revisa los campos marcados en rojo.";
+    }
+    private async Task Enviar()
+    {
+        mensaje = $"Guardado: {usuariodtoinput.StrUsuario} ({usuariodtoinput.StrContrasenia} años).";
+        // Aquí puedes realizar la lógica para enviar los datos del formulario
+        // Por ejemplo, podrías llamar a un servicio para registrar al usuario
+        // await _authService.Register(usuario);
+
+        // Por ahora, solo mostraremos los datos en la consola
+       // Console.WriteLine($"Usuario: {usuariodto.StrUsuario}, Contraseña: {usuariodto.StrContrasenia}");
+    }
+
+}
+
+
+@code {
+
+}

@@ -1,43 +1,101 @@
-﻿
-@page "/registrousuario"
+﻿@page "/registro"
+
+@using System.ComponentModel.DataAnnotations
 @using TestSICOSS.DTOs
+@inject NavigationManager NavigationManager
+@inject HttpClient HttpClient
+@inject IHttpClientFactory HttpClientFactory
 
 
-<PageTitle>Registro Usuario</PageTitle>
+<PageTitle>Registro de Usuario</PageTitle>
+
+<h1>Registro de Usuario</h1>
 
 
-<h3>Registro Usuario</h3>
-
-<h1>Hola</h1>
-   
- <InputText @bind-Value="usuariodtoinput.StrUsuario" placeholder="Usuario" />
-    
-<br />
-    <InputText @bind-Value="usuariodtoinput.StrContrasenia" placeholder="Contraseña" type="password" />
-    
-
-<br />
-    <InputText @bind-Value="usuariodtoinput.ConfirmStrContrasenia" placeholder="Confirmar Contraseña" type="password" />
-    
-
-    <button onclick="Enviar">Registrar</button>
-
-
-<p>@mensaje</p>
-@code {
-    
-    private UsuarioCreateDto usuariodtoinput = new UsuarioCreateDto();
-
-    private string? mensaje;
-    private async Task Enviar()
-    {
-        mensaje = $"Guardado: {usuariodtoinput.StrUsuario} ({usuariodtoinput.StrContrasenia} años).";
-        // Aquí puedes realizar la lógica para enviar los datos del formulario
-        // Por ejemplo, podrías llamar a un servicio para registrar al usuario
-        // await _authService.Register(usuario);
-
-        // Por ahora, solo mostraremos los datos en la consola
-       // Console.WriteLine($"Usuario: {usuariodto.StrUsuario}, Contraseña: {usuariodto.StrContrasenia}");
-    }
-
+@* 1. Bloque condicional para mostrar el mensaje *@
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <div class="alert @claseAlerta alert-dismissible fade show" role="alert">
+        @mensaje
+       @*  <button type="button" class="btn-close" @onclick="ClickTest"></button> *@
+    </div>
 }
+
+
+<EditForm method="Post" Model="model" FormName="myForm" OnValidSubmit="@AddUsuario" Enhance>
+                <DataAnnotationsValidator />
+                <!--<ValidationSummary /> -->
+                <div class="row">
+                    <div class="col-md-6"
+                        <div class="form-group">
+ <InputText @bind-Value="model.StrUsuario" placeholder="Usuario" />
+        <ValidationMessage For="@(() => model.StrUsuario)" />                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="row">
+                    <div class="col-md-6"
+                        <div class="form-group">
+        <InputText @bind-Value="model.StrContrasenia" placeholder="Contraseña" type="password" />
+        <ValidationMessage For="@(() => model.StrContrasenia)" />                        </div>
+                    </div>
+                </div>
+                <br>
+<div class="row">
+                    <div class="col-md-6"
+                        <div class="form-group">    
+<InputText @bind-Value="model.ConfirmStrContrasenia" placeholder="Confirmar Contraseña" type="password" />
+        <ValidationMessage For="@(() => model.ConfirmStrContrasenia)" />
+                        </div>
+                    </div>
+                </div>
+                <br>
+ <div class="row">
+                    <div class="col-md-2" style="text-align-last: center;">
+
+<button type="submit" class="btn btn-primary">Guardar</button>
+</div>
+</div>
+</EditForm>
+<br />
+<!--<p>@mensaje</p>-->
+@code{
+[SupplyParameterFromForm]
+public UsuarioCreateDto model { get; set; } = new UsuarioCreateDto();
+ private string claseAlerta = "alert-success";
+private string? mensaje;
+public async Task AddUsuario()
+{
+
+//mensaje = $"Guardado: {model.StrUsuario}  con {model.StrContrasenia} y comf {model.ConfirmStrContrasenia}  años).";
+//var message = await HttpClient.PostAsJsonAsync(NavigationManager.BaseUri +("api/Usuarios"), model);
+
+var client = HttpClientFactory.CreateClient();
+        client.BaseAddress = new Uri(NavigationManager.BaseUri);
+        HttpResponseMessage response = await client.PostAsJsonAsync("api/Usuarios/registro", model);
+var responseContent = await response.Content.ReadAsStringAsync();
+if (response.IsSuccessStatusCode)
+{
+
+                claseAlerta = "alert-success";
+                mensaje = "¡El registro se guardó correctamente!";
+                
+                // Limpiar el formulario
+                model = new(); 
+}
+else
+            {
+                claseAlerta = "alert-danger";
+                mensaje = responseContent.ToString();
+
+
+            }
+}
+       // var productos = await client.GetFromJsonAsync<List<string>>("api/usuarios");
+
+public async Task ClickTest()
+{
+    mensaje = "Pruebas ";
+}
+}
+

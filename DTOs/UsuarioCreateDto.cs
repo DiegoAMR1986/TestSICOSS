@@ -18,7 +18,7 @@ namespace TestSICOSS.DTOs
         public string StrContrasenia { get; set; } = null!;
 
          [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Debes confirmar tu contraseña.")]
-    [System.ComponentModel.DataAnnotations.Compare(nameof(StrContrasenia), ErrorMessage = "Las contraseñas no coinciden.")]
+         [System.ComponentModel.DataAnnotations.Compare(nameof(StrContrasenia), ErrorMessage = "Las contraseñas no coinciden.")]
     public string ConfirmStrContrasenia { get; set; } = string.Empty;
 
        

@@ -31,7 +31,14 @@ builder.Services.AddAutoMapper(cfg =>
     // NOTA: Si tienes múltiples perfiles en el mismo ensamblado, 
     // puedes usar alternativamente: cfg.AddMaps(typeof(Program).Assembly);
 });
+
+builder.Services.AddControllers();
 builder.Services.AddHttpClient();
+builder.Services.AddValidation();
+
+
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -43,9 +50,10 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 
 app.UseAntiforgery();
-
+app.MapControllers();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

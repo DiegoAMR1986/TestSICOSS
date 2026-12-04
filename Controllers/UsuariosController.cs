@@ -21,12 +21,21 @@ namespace TestSICOSS.Controllers
             _repository = repository;
         }
 
-       /*  [HttpGet]
-        public async Task<ActionResult<List<Usuario>>> Get()
+        /*  [HttpGet]
+         public async Task<ActionResult<List<Usuario>>> Get()
+         {
+            return (await _context.Usuarios.ToListAsync()).OrderByDescending(u => u.IntIdUsuario).ToList();
+         } */
+
+
+        [HttpGet]
+        public ActionResult<IEnumerable<string>> GetProductos()
         {
-           return (await _context.Usuarios.ToListAsync()).OrderByDescending(u => u.IntIdUsuario).ToList();
-        } */
-         [HttpPost("register")]
+            return Ok(new[] { "Teclado", "Mouse", "Monitor" });
+        }
+
+
+        [HttpPost("registro")]
  public async Task<IActionResult> Create(UsuarioCreateDto usuarioDto)
  {
      usuarioDto.StrContrasenia = Utils.EncriptarClave(usuarioDto.StrContrasenia);
