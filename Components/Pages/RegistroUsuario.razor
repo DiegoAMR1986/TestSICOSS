@@ -1,0 +1,43 @@
+﻿
+@page "/registrousuario"
+@using TestSICOSS.DTOs
+
+
+<PageTitle>Registro Usuario</PageTitle>
+
+
+<h3>Registro Usuario</h3>
+
+<h1>Hola</h1>
+   
+ <InputText @bind-Value="usuariodtoinput.StrUsuario" placeholder="Usuario" />
+    
+<br />
+    <InputText @bind-Value="usuariodtoinput.StrContrasenia" placeholder="Contraseña" type="password" />
+    
+
+<br />
+    <InputText @bind-Value="usuariodtoinput.ConfirmStrContrasenia" placeholder="Confirmar Contraseña" type="password" />
+    
+
+    <button onclick="Enviar">Registrar</button>
+
+
+<p>@mensaje</p>
+@code {
+    
+    private UsuarioCreateDto usuariodtoinput = new UsuarioCreateDto();
+
+    private string? mensaje;
+    private async Task Enviar()
+    {
+        mensaje = $"Guardado: {usuariodtoinput.StrUsuario} ({usuariodtoinput.StrContrasenia} años).";
+        // Aquí puedes realizar la lógica para enviar los datos del formulario
+        // Por ejemplo, podrías llamar a un servicio para registrar al usuario
+        // await _authService.Register(usuario);
+
+        // Por ahora, solo mostraremos los datos en la consola
+       // Console.WriteLine($"Usuario: {usuariodto.StrUsuario}, Contraseña: {usuariodto.StrContrasenia}");
+    }
+
+}
