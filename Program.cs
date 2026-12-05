@@ -1,9 +1,12 @@
+using Blazored.SessionStorage;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.EntityFrameworkCore;
 using TestSICOSS.Components;
 using TestSICOSS.Data;
 using TestSICOSS.Data.Interface;
 using TestSICOSS.Mappers;
 using TestSICOSS.Models;
+using TestSICOSS.Tools;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +39,9 @@ builder.Services.AddControllers();
 builder.Services.AddHttpClient();
 builder.Services.AddValidation();
 
+builder.Services.AddBlazoredSessionStorage();
+builder.Services.AddScoped<AuthenticationStateProvider, AutenticacionTools>();
+builder.Services.AddAuthorizationCore();
 
 
 

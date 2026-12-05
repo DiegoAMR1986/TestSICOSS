@@ -1,19 +1,38 @@
 ﻿@page "/counter"
+
 @rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 
-<PageTitle>Counter</PageTitle>
+@inject ProtectedLocalStorage LocalStorage
 
-<h1>Counter</h1>
 
-<p role="status">Current count: @currentCount</p>
+<PageTitle>Index</PageTitle>
 
-<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+<h1>Hello, world!</h1>
+
+Welcome to your new app.
+
+
+        <h1>Bienvenido @valorGuardado</h1>
+
+
+
+
+        <p>Valor recuperado: @mensaje</p>
+
+
 
 @code {
-    private int currentCount = 0;
+    private string? valorGuardado;
+     private string? mensaje;
 
-    private void IncrementCount()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        currentCount++;
+        if (firstRender)
+        {
+            var strValor = await LocalStorage.GetAsync<string>("usuarioSesion");
+            valorGuardado = strValor.Success ? strValor.Value : "No hay valor guardado";
+            StateHasChanged(); // Actualiza la interfaz
+        }
     }
 }

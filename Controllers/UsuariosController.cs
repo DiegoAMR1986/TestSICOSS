@@ -54,6 +54,26 @@ namespace TestSICOSS.Controllers
  }
 
 
-       
+
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(UsuarioLoginDto usuarioDto)
+        {
+
+            usuarioDto.StrContrasenia = Utils.EncriptarClave(usuarioDto.StrContrasenia);
+            var usuarioFromRepo = await _repository.Login(usuarioDto);
+
+            if (usuarioFromRepo == null)
+                return Unauthorized("Correo o contraseña incorrectos");
+
+            
+
+            var usuarioReturn = _mapper.Map<UsuarioSesionDto>(usuarioFromRepo);
+
+            //return Ok(new { Usuario = usuarioReturn });
+            return StatusCode(StatusCodes.Status200OK, usuarioReturn);
+        }
+
+
+
     }
 }

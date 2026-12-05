@@ -1,0 +1,125 @@
+﻿@page "/"
+@layout LoginLayout
+@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations
+@using TestSICOSS.DTOs
+@using TestSICOSS.Models
+@using TestSICOSS.Tools
+@using Microsoft.AspNetCore.Components.Authorization
+@inject NavigationManager NavigationManager
+@inject HttpClient HttpClient
+@inject IHttpClientFactory HttpClientFactory
+@inject AuthenticationStateProvider autenticacionProvider
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+
+@inject ProtectedLocalStorage LocalStorage
+
+<div class="row" style="margin-left: 23%;">
+<h1>Súper Dígito</h1>
+</div>
+
+
+@* 1. Bloque condicional para mostrar el mensaje *@
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <div class="alert @claseAlerta alert-dismissible fade show" role="alert">
+        @mensaje
+       @*  <button type="button" class="btn-close" @onclick="ClickTest"></button> *@
+    </div>
+}
+
+
+<EditForm method="Post" Model="model" FormName="myForm" OnValidSubmit="@LoginUsuario" Enhance>
+                <DataAnnotationsValidator />
+                <!--<ValidationSummary /> -->
+                <div class="row">
+                    <div class="col-md-3">
+                        </div>
+                         <div class="col-md-6">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+ <InputText @bind-Value="model.StrUsuario" placeholder="Usuario" />
+        <ValidationMessage For="@(() => model.StrUsuario)" />                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="row">
+                    <div class="col-md-6"
+                        <div class="form-group">
+        <InputText @bind-Value="model.StrContrasenia" placeholder="Contraseña" type="password" />
+        <ValidationMessage For="@(() => model.StrContrasenia)" />                        </div>
+                    </div>
+                </div>
+                
+                </div>
+ <div class="col-md-3">
+                        </div>
+            
+            </div>
+
+                <br>
+
+ <div class="row">
+     <div class="col-md-3" >
+         </div>
+
+                         <div class="col-md-3" style="width: auto;" >
+
+ <a href="registro" class="btn btn-primary">Registro</a>
+
+</div>
+                    <div class="col-md-3" >
+
+<button type="submit" class="btn btn-primary">Entrar</button>
+
+</div>
+<div class="col-md-3" >
+         </div>
+</div>
+</EditForm>
+<br />
+<!--<p>@mensaje</p>-->
+@code{
+[SupplyParameterFromForm]
+public UsuarioLoginDto model { get; set; } = new UsuarioLoginDto();
+ private string claseAlerta = "alert-success";
+private string? mensaje;
+public async Task LoginUsuario()
+{
+
+//mensaje = $"Guardado: {model.StrUsuario}  con {model.StrContrasenia} y comf {model.ConfirmStrContrasenia}  años).";
+//var message = await HttpClient.PostAsJsonAsync(NavigationManager.BaseUri +("api/Usuarios"), model);
+
+var client = HttpClientFactory.CreateClient();
+        client.BaseAddress = new Uri(NavigationManager.BaseUri);
+        HttpResponseMessage response = await client.PostAsJsonAsync("api/Usuarios/login", model);
+var responseContent = await response.Content.ReadAsStringAsync();
+if (response.IsSuccessStatusCode)
+{
+
+                var sesionUsuario = await response.Content.ReadFromJsonAsync<UsuarioSesionDto>();
+                var auticacionTools = (AutenticacionTools)autenticacionProvider;
+                claseAlerta = "alert-success";
+                mensaje = "¡El registro se guardó correctamente!";
+                //await auticacionTools.ActualizarEstadoAutenticacion(sesionUsuario);
+                await LocalStorage.SetAsync("usuarioSesion", sesionUsuario.IntIdUsuario.ToString());
+                NavigationManager.NavigateTo("/calculosd");
+                // Limpiar el formulario
+                model = new(); 
+}
+else
+            {
+                claseAlerta = "alert-danger";
+                mensaje = responseContent.ToString();
+
+
+            }
+}
+       // var productos = await client.GetFromJsonAsync<List<string>>("api/usuarios");
+
+public async Task ClickTest()
+{
+    mensaje = "Pruebas ";
+}
+}

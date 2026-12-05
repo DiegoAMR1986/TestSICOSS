@@ -1,0 +1,86 @@
+﻿@page "/calculosd"
+
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+
+@inject ProtectedLocalStorage LocalStorage
+
+
+@using System.ComponentModel.DataAnnotations
+@using TestSICOSS.DTOs
+@using TestSICOSS.Models
+@using TestSICOSS.Tools
+@using Microsoft.AspNetCore.Components.Authorization
+@inject NavigationManager NavigationManager
+@inject HttpClient HttpClient
+@inject IHttpClientFactory HttpClientFactory
+@inject AuthenticationStateProvider autenticacionProvider
+
+ <h1>Bienvenido @valorGuardado</h1>
+<PageTitle>Calculo SD</PageTitle>
+<EditForm method="Post" Model="model" FormName="FormSD" OnValidSubmit="@CalcularSD" Enhance>
+                <DataAnnotationsValidator />
+<div class="row" style="margin-left: 23%;">  
+        <div class="col-md-6">
+          <input type="number" @bind="model.IntNumero" placeholder="Número" class="form-control" />
+        </div>   
+        <div class="col-md-6">
+            <input type="number" readonly @bind="model.IntResultado" placeholder="Resultado" class="form-control" />
+        </div>   
+
+</div>
+</EditForm>
+
+@code {
+    [SupplyParameterFromForm]
+public SDUsuarioCreateDto model { get; set; } = new SDUsuarioCreateDto();
+    private string? valorGuardado;
+     private string? mensaje;
+
+
+
+
+     public async Task CalcularSD()
+{
+
+//mensaje = $"Guardado: {model.StrUsuario}  con {model.StrContrasenia} y comf {model.ConfirmStrContrasenia}  años).";
+//var message = await HttpClient.PostAsJsonAsync(NavigationManager.BaseUri +("api/Usuarios"), model);
+
+var client = HttpClientFactory.CreateClient();
+        client.BaseAddress = new Uri(NavigationManager.BaseUri);
+        HttpResponseMessage response = await client.PostAsJsonAsync("api/Usuarios/login", model);
+var responseContent = await response.Content.ReadAsStringAsync();
+if (response.IsSuccessStatusCode)
+{
+
+                var sesionUsuario = await response.Content.ReadFromJsonAsync<UsuarioSesionDto>();
+                var auticacionTools = (AutenticacionTools)autenticacionProvider;
+                mensaje = "¡El registro se guardó correctamente!";
+                //await auticacionTools.ActualizarEstadoAutenticacion(sesionUsuario);
+                await LocalStorage.SetAsync("usuarioSesion", sesionUsuario.IntIdUsuario.ToString());
+                NavigationManager.NavigateTo("/calculosd");
+                // Limpiar el formulario
+                model = new(); 
+}
+else
+            {
+                mensaje = responseContent.ToString();
+
+
+            }
+}
+
+
+
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var strValor = await LocalStorage.GetAsync<string>("usuarioSesion");
+            valorGuardado = strValor.Success ? strValor.Value : "No hay valor guardado";
+            StateHasChanged(); // Actualiza la interfaz
+        }
+    }
+}

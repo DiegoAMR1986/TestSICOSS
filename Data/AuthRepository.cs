@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TestSICOSS.Data.Interface;
+using TestSICOSS.DTOs;
 using TestSICOSS.Models;
 using TestSICOSS.Tools;
 
@@ -28,9 +29,9 @@ namespace TestSICOSS.Data
             return usuario;
         }
 
-        public async Task<Usuario> Login(string strusuario, string strcontrasena)
+        public async Task<Usuario> Login(UsuarioLoginDto usuarioLogin)
         {
-             var usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.StrUsuario == strusuario && u.StrContrasenia == Utils.EncriptarClave(strcontrasena));
+             var usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.StrUsuario == usuarioLogin.StrUsuario && u.StrContrasenia == usuarioLogin.StrContrasenia);
              if(usuario == null)
              {
                  return null!;
