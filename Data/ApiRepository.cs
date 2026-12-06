@@ -76,6 +76,13 @@ public void Add<T>(T entity) where T : class
         }
 
 
+        public async Task<List<SuperDigitoUsuario>> GetSDUsuariosAsync(int intIdUsuario)
+        {
+            var sdusuario = (await _context.SuperDigitoUsuarios.Where(u => u.IntIdUsuario == intIdUsuario && u.BitBaja == false).ToListAsync()).ToList();
+            return sdusuario;
+        }
+
+
 
     }
 

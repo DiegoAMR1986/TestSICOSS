@@ -26,6 +26,16 @@ namespace TestSICOSS.Controllers
 
 
 
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<List<SuperDigitoUsuario>>> GetSDUsuarios(int id)
+        {
+            var listsdusuario = await _repository.GetSDUsuariosAsync(id);
+            return Ok(listsdusuario);
+        }
+
+
+
+
         [HttpPost("calcularsd")]
         public async Task<IActionResult> CalculaSD(SDUsuarioCreateDto sdusuarioDto)
         {

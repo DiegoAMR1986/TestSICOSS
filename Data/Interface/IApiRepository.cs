@@ -21,5 +21,7 @@ namespace TestSICOSS.Data.Interface
 
             Task<SuperDigitoUsuario> GetSDUsuario(SuperDigitoUsuario sdUsuario);
 
+            Task<List<SuperDigitoUsuario>> GetSDUsuariosAsync(int intIdUsuario);
+
     }
 }

@@ -44,46 +44,92 @@
 </div>
 </EditForm>
 
-@code {
-    [SupplyParameterFromForm]
-public SDUsuarioCreateDto model { get; set; } = new SDUsuarioCreateDto();
-    private string? valorGuardado;
-     private string? mensaje;
-
-
-
-
-     public async Task CalcularSD()
+@if (sdusuarios is null)
 {
-
-//mensaje = $"Guardado: {model.StrUsuario}  con {model.StrContrasenia} y comf {model.ConfirmStrContrasenia}  años).";
-//var message = await HttpClient.PostAsJsonAsync(NavigationManager.BaseUri +("api/Usuarios"), model);
-model.IntResultado = Utils.SuperDigitoOptimo((long)Convert.ToDouble(model.IntNumero)).ToString();
-var client = HttpClientFactory.CreateClient();
-        client.BaseAddress = new Uri(NavigationManager.BaseUri);
-model.DatFecha = DateTime.Now;
-model.IntIdUsuario = int.Parse(valorGuardado);
-        HttpResponseMessage response = await client.PostAsJsonAsync("api/superdigito/calcularsd", model);
-var responseContent = await response.Content.ReadAsStringAsync();
-if (response.IsSuccessStatusCode)
+    <p><em>Cargando registros...</em></p>
+}
+else if (!sdusuarios.Any())
 {
-
-                var sesionUsuario = await response.Content.ReadFromJsonAsync<UsuarioSesionDto>();
-                //var auticacionTools = (AutenticacionTools)autenticacionProvider;
-                mensaje = "¡El registro se guardó correctamente!";
-                //await auticacionTools.ActualizarEstadoAutenticacion(sesionUsuario);
-                await LocalStorage.SetAsync("usuarioSesion", sesionUsuario.IntIdUsuario.ToString());
-                //NavigationManager.NavigateTo("/calculosd");
-                // Limpiar el formulario
-                //model = new(); 
+    <div class="alert alert-info">No hay registros disponibles.</div>
 }
 else
+{
+    <br />
+    <h1>Historial de Cálculos</h1>
+    <table class="table table-striped">
+        <thead>
+            <tr>                
+                <th>Numero</th>
+                <th>Resultado</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in sdusuarios)
             {
-                mensaje = responseContent.ToString();
-
-
+                <tr @key="item.IntIdUsuario">
+                    <td>@item.IntNumero</td>
+                    <td>@item.IntResultado</td>
+                    <td>@item.DatFecha</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" 
+                                @onclick="() => EliminarRegistro(item.IntIdUsuario)">
+                            Eliminar
+                        </button>
+                    </td>
+                </tr>
             }
+        </tbody>
+    </table>
 }
+
+
+
+
+
+
+
+@code {
+    [SupplyParameterFromForm]
+    public SDUsuarioCreateDto model { get; set; } = new SDUsuarioCreateDto();
+    private List<SuperDigitoUsuario>? sdusuarios;
+    private string? valorGuardado;
+    private string? mensaje;
+
+
+
+
+    public async Task CalcularSD()
+    {
+
+        //mensaje = $"Guardado: {model.StrUsuario}  con {model.StrContrasenia} y comf {model.ConfirmStrContrasenia}  años).";
+        //var message = await HttpClient.PostAsJsonAsync(NavigationManager.BaseUri +("api/Usuarios"), model);
+        model.IntResultado = Utils.SuperDigitoOptimo((long)Convert.ToDouble(model.IntNumero)).ToString();
+        var client = HttpClientFactory.CreateClient();
+        client.BaseAddress = new Uri(NavigationManager.BaseUri);
+        model.DatFecha = DateTime.Now;
+        model.IntIdUsuario = int.Parse(valorGuardado);
+        HttpResponseMessage response = await client.PostAsJsonAsync("api/superdigito/calcularsd", model);
+        var responseContent = await response.Content.ReadAsStringAsync();
+        if (response.IsSuccessStatusCode)
+        {
+
+            var sesionUsuario = await response.Content.ReadFromJsonAsync<UsuarioSesionDto>();
+            //var auticacionTools = (AutenticacionTools)autenticacionProvider;
+            mensaje = "¡El registro se guardó correctamente!";
+            //await auticacionTools.ActualizarEstadoAutenticacion(sesionUsuario);
+            await LocalStorage.SetAsync("usuarioSesion", sesionUsuario.IntIdUsuario.ToString());
+            //NavigationManager.NavigateTo("/calculosd");
+            // Limpiar el formulario
+            //model = new(); 
+        }
+        else
+        {
+            mensaje = responseContent.ToString();
+
+
+        }
+    }
 
 
 
@@ -97,11 +143,20 @@ else
             valorGuardado = strValor.Success ? strValor.Value : "No hay valor guardado";
             model.IntIdUsuario = int.Parse(valorGuardado);
 
+
+            var client = HttpClientFactory.CreateClient();
+        client.BaseAddress = new Uri(NavigationManager.BaseUri);
+        model.IntIdUsuario = int.Parse(valorGuardado);
+
+
+        sdusuarios = await client.GetFromJsonAsync<List<SuperDigitoUsuario>>($"api/superdigito/{model.IntIdUsuario }");
+           // sdusuarios = await HttpClient.GetFromJsonAsync<List<SuperDigitoUsuario>>(NavigationManager.BaseUri + "api/superdigito/" + valorGuardado);
+
             StateHasChanged(); // Actualiza la interfaz
         }
     }
 
-     private int contador = 0;
+    private int contador = 0;
 
     private void Limpiar()
     {
@@ -110,6 +165,20 @@ else
         model = new(); 
     }
 
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        contador++;
+        // Simulación de carga de datos (reemplaza por tu llamada a API o DbContext)
+       
+    }
+
+
+    private async Task EliminarRegistro(int id)
+    {
+        contador++;
+    }
 
 
 
