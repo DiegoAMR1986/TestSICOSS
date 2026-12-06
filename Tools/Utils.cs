@@ -20,6 +20,12 @@ namespace TestSICOSS.Tools
                 }
             }
             return claveEncriptada.ToString();
-        }   
+        }
+
+        public static int SuperDigitoOptimo(long n)
+        {
+            if (n == 0) return 0;
+            return (int)(1 + (n - 1) % 9);
+        }
     }
 }

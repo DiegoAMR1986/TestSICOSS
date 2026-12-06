@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TestSICOSS.Data.Interface;
+using TestSICOSS.DTOs;
 using TestSICOSS.Models;
 
 namespace TestSICOSS.Data
@@ -20,14 +21,30 @@ public ApiRepository(BddpruebaSicossContext context)
 public void Add<T>(T entity) where T : class
 {
     _context.Add(entity);
-}   
-
-public void Delete<T>(T entity) where T : class
-{
-    _context.Remove(entity);
 }
 
-public async Task<bool> SaveAll()
+
+        public void Update<T>(T entity) where T : class
+        {
+            _context.Add(entity);
+        }
+
+        public void Delete<T>(T entity) where T : class
+{
+    _context.Remove(entity);
+
+}
+
+
+        public async Task<SuperDigitoUsuario> UpdateSDUsuario(SuperDigitoUsuario sdUsuario)
+        {
+            _context.Update(sdUsuario);
+            _context.Entry(sdUsuario.IntIdUsuarioNavigation).State = EntityState.Unchanged;
+            await _context.SaveChangesAsync();
+            return sdUsuario;
+
+        }
+        public async Task<bool> SaveAll()
 {
     return await _context.SaveChangesAsync() > 0;
 }
@@ -37,6 +54,29 @@ public async Task<bool> SaveAll()
             var usuarios = await _context.SuperDigitoUsuarios.ToListAsync();
             return usuarios;
     }
+
+
+        public async Task<bool> SDUsuarioExists(SuperDigitoUsuario sdUsuario)
+        {
+            if (await _context.SuperDigitoUsuarios.AnyAsync(u => u.IntIdUsuario == sdUsuario.IntIdUsuario && u.IntNumero == sdUsuario.IntNumero))
+            {
+                return true;
+            }
+            return false;
+        }
+
+
+        public async Task<SuperDigitoUsuario> GetSDUsuario(SuperDigitoUsuario sdUsuario)
+        {   
+            Usuario usuarioNav = new Usuario();
+            var sdusuario = await _context.SuperDigitoUsuarios.FirstOrDefaultAsync(u => u.IntIdUsuario == sdUsuario.IntIdUsuario && u.IntNumero == sdUsuario.IntNumero);
+            usuarioNav.IntIdUsuario = sdusuario.IntIdUsuario;
+            sdUsuario.IntIdUsuarioNavigation = usuarioNav;
+            return sdusuario;
+        }
+
+
+
     }
 
 }

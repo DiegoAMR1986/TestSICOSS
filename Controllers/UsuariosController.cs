@@ -11,7 +11,7 @@ namespace TestSICOSS.Controllers
     [Route("api/[controller]")]
     public class UsuariosController : ControllerBase
     {
-          private readonly IAuthRepository _repository;
+        private readonly IAuthRepository _repository;
 
         private readonly IMapper _mapper;
 

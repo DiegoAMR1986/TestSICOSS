@@ -9,10 +9,17 @@ namespace TestSICOSS.Data.Interface
     public interface IApiRepository
     {
            void Add<T>(T entity) where T : class;
+           void Update<T>(T entity) where T : class;    
            void Delete<T>(T entity) where T : class;
+
+            Task<SuperDigitoUsuario> UpdateSDUsuario(SuperDigitoUsuario sdUsuario);
            Task<bool> SaveAll();
 
            Task<IEnumerable<SuperDigitoUsuario>> GetSuperDigitoAsync();
-     
+
+            Task<bool> SDUsuarioExists(SuperDigitoUsuario sdUsuario);
+
+            Task<SuperDigitoUsuario> GetSDUsuario(SuperDigitoUsuario sdUsuario);
+
     }
 }
