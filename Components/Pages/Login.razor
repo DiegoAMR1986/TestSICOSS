@@ -101,7 +101,7 @@ if (response.IsSuccessStatusCode)
                 var sesionUsuario = await response.Content.ReadFromJsonAsync<UsuarioSesionDto>();
                 var auticacionTools = (AutenticacionTools)autenticacionProvider;
                 claseAlerta = "alert-success";
-                mensaje = "¡El registro se guardó correctamente!";
+                mensaje = "¡El usuario se logueó correctamente!";
                 //await auticacionTools.ActualizarEstadoAutenticacion(sesionUsuario);
                 await LocalStorage.SetAsync("usuarioSesion", sesionUsuario.IntIdUsuario.ToString());
                 NavigationManager.NavigateTo("/calculosd");

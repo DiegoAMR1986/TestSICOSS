@@ -33,6 +33,24 @@ namespace TestSICOSS.Controllers
             return Ok(listsdusuario);
         }
 
+        [HttpPut("deletesd/{id:int}")]
+
+        public async Task<IActionResult> Put(int id)
+        {
+            var sdusuarioUpdate = await _repository.UpdateBitSDUsuario(id);
+            return Ok("Super Dígito eliminado exitosamente.");
+        }
+
+
+        [HttpPost("deleteallsd/{idusuario:int}")]
+
+        public async Task<IActionResult> DeleteAll(int idusuario)
+        {
+            var sdusuarioUpdate = await _repository.UpdateAllBitSDUsuario(idusuario);
+            return Ok("Historial eliminado exitosamente.");
+        }
+
+
 
 
 

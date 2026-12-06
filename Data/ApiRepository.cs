@@ -66,6 +66,30 @@ public void Add<T>(T entity) where T : class
         }
 
 
+        public async Task<SuperDigitoUsuario> UpdateBitSDUsuario(int intIdSDUsuario)
+        {
+            var sdusuario = await _context.SuperDigitoUsuarios.FirstOrDefaultAsync(u => u.IntIdSuperDigito == intIdSDUsuario);
+            if (sdusuario != null)
+            {
+                sdusuario.BitBaja = true;
+                _context.Update(sdusuario);
+                await _context.SaveChangesAsync();
+            }
+            return sdusuario!;
+        }
+
+        public async Task<SuperDigitoUsuario> UpdateAllBitSDUsuario(int intIdUsuario)
+        {
+            var sdusuarios = await _context.SuperDigitoUsuarios.Where(u => u.IntIdUsuario == intIdUsuario).ToListAsync();
+            foreach (var sdusuario in sdusuarios)
+            {
+                sdusuario.BitBaja = true;
+                _context.Update(sdusuario);
+                await _context.SaveChangesAsync();
+            }
+            return sdusuarios.FirstOrDefault()!;
+        }
+
         public async Task<SuperDigitoUsuario> GetSDUsuario(SuperDigitoUsuario sdUsuario)
         {   
             Usuario usuarioNav = new Usuario();

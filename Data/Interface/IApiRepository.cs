@@ -12,8 +12,12 @@ namespace TestSICOSS.Data.Interface
            void Update<T>(T entity) where T : class;    
            void Delete<T>(T entity) where T : class;
 
-            Task<SuperDigitoUsuario> UpdateSDUsuario(SuperDigitoUsuario sdUsuario);
-           Task<bool> SaveAll();
+           Task<SuperDigitoUsuario> UpdateSDUsuario(SuperDigitoUsuario sdUsuario);
+
+            Task<SuperDigitoUsuario> UpdateBitSDUsuario(int intIdSDUsuario);
+
+            Task<SuperDigitoUsuario> UpdateAllBitSDUsuario(int intIdUsuario);
+            Task<bool> SaveAll();
 
            Task<IEnumerable<SuperDigitoUsuario>> GetSuperDigitoAsync();
 

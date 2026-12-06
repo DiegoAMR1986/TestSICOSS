@@ -4,7 +4,7 @@
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 
 @inject ProtectedLocalStorage LocalStorage
-
+@inject IJSRuntime JS
 
 @using System.ComponentModel.DataAnnotations
 @using TestSICOSS.DTOs
@@ -16,7 +16,8 @@
 @inject IHttpClientFactory HttpClientFactory
 @inject AuthenticationStateProvider autenticacionProvider
 
- <h1>Bienvenido @valorGuardado</h1>
+ <!--<h1>Bienvenido @valorGuardado</h1>-->
+ <h1>Bienvenido</h1>
 <PageTitle>Calculo SD</PageTitle>
 
 <!-- <p>Clics: @contador</p>-->
@@ -67,13 +68,13 @@ else
         <tbody>
             @foreach (var item in sdusuarios)
             {
-                <tr @key="item.IntIdUsuario">
+                <tr @key="item.IntIdSuperDigito">
                     <td>@item.IntNumero</td>
                     <td>@item.IntResultado</td>
                     <td>@item.DatFecha</td>
                     <td>
-                        <button class="btn btn-danger btn-sm" 
-                                @onclick="() => EliminarRegistro(item.IntIdUsuario)">
+                        <button type="button" class="btn btn-danger btn-sm" 
+                                @onclick="() => EliminarRegistro(item.IntIdSuperDigito)">
                             Eliminar
                         </button>
                     </td>
@@ -81,7 +82,18 @@ else
             }
         </tbody>
     </table>
+    <br>
+
+   <div class="row" >  
+        <div class="col-md-12" style="text-align-last: end;">
+         <button class="btn btn-primary" type="button" @onclick="() => EliminarHistorial(int.Parse(valorGuardado))">Borrar Historial</button>
+        </div>   
+       
+
+ </div>
 }
+
+
 
 
 
@@ -119,6 +131,19 @@ else
             mensaje = "¡El registro se guardó correctamente!";
             //await auticacionTools.ActualizarEstadoAutenticacion(sesionUsuario);
             await LocalStorage.SetAsync("usuarioSesion", sesionUsuario.IntIdUsuario.ToString());
+
+             
+        model.IntIdUsuario = int.Parse(valorGuardado);
+
+
+        sdusuarios = await client.GetFromJsonAsync<List<SuperDigitoUsuario>>($"api/superdigito/{model.IntIdUsuario }");
+           // sdusuarios = await HttpClient.GetFromJsonAsync<List<SuperDigitoUsuario>>(NavigationManager.BaseUri + "api/superdigito/" + valorGuardado);
+
+            StateHasChanged(); // Actualiza la interfaz
+
+
+
+
             //NavigationManager.NavigateTo("/calculosd");
             // Limpiar el formulario
             //model = new(); 
@@ -177,7 +202,37 @@ else
 
     private async Task EliminarRegistro(int id)
     {
-        contador++;
+        
+        bool confirmado = await JS.InvokeAsync<bool>("confirm", $"¿Deseas eliminar el registro #{id}?");
+        if (!confirmado) return;
+
+        var client = HttpClientFactory.CreateClient();
+        client.BaseAddress = new Uri(NavigationManager.BaseUri);
+
+
+        var response = await client.PutAsync($"api/superdigito/deletesd/{id}",null);
+        var registro = sdusuarios?.FirstOrDefault(u => u.IntIdSuperDigito == id);
+        if (registro is not null)
+        {
+            sdusuarios!.Remove(registro);
+        }
+    }
+
+
+    private async Task EliminarHistorial(int idusuario)
+    {
+        
+        bool confirmado = await JS.InvokeAsync<bool>("confirm", $"¿Deseas eliminar el historial?");
+        if (!confirmado) return;
+
+        var client = HttpClientFactory.CreateClient();
+        client.BaseAddress = new Uri(NavigationManager.BaseUri);
+
+
+        var response = await client.PostAsync($"api/superdigito/deleteallsd/{idusuario}",null);
+        
+            sdusuarios!.Clear();
+
     }
 
 
